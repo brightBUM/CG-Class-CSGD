@@ -258,8 +258,6 @@ int main(void)
 
 #pragma region ShaderSetup
 
-
-
     //triangle winding order - clockwise /anti clockwise point orientation
 
     float vertices[] = {
@@ -374,6 +372,18 @@ int main(void)
      -0.5f, -0.5f, -0.5f,    0.0f, -1.0f, 0.0f,   0.0f, 1.0f
     };
 
+    float planeVertices[] = {
+     -0.5f, 0.0f,  0.5f,    0.0f, 1.0f, 0.0f,   0.0f, 0.0f,//0
+      0.5f, 0.0f,  0.5f,    0.0f, 1.0f, 0.0f,   1.0f, 0.0f,//1
+      0.5f, 0.0f, -0.5f,    0.0f, 1.0f, 0.0f,   1.0f, 1.0f,//2
+     -0.5f, 0.0f, -0.5f,    0.0f, 1.0f, 0.0f,   0.0f, 1.0f //3
+    };
+
+    unsigned int planeIndices[] = {
+        0, 1, 2,  
+        2, 3, 0
+    };
+
 #pragma region  CubeBuffers
 
     //VBO - vertex buffer object
@@ -392,12 +402,6 @@ int main(void)
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(cubeIndices), cubeIndices, GL_STATIC_DRAW);
 
-    //attribute parameters
-    //1 - layout location in vs
-    //2 - size of the attribute
-    //5-  total size of vertex
-    //6 - offset within the vertex
-
     //pos
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
@@ -409,6 +413,8 @@ int main(void)
     //texcoord
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
     glEnableVertexAttribArray(2);
+
+    glBindVertexArray(0);
 
 #pragma endregion
 
@@ -432,6 +438,39 @@ int main(void)
     //texcoord
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(1);
+
+    glBindVertexArray(0);
+
+#pragma endregion
+
+#pragma region PlaneBuffers
+
+
+    unsigned int planeVBO, planeVAO, planeEBO;
+    glGenBuffers(1, &planeVBO);
+    glGenVertexArrays(1, &planeVAO);
+    glGenBuffers(1, &planeEBO);
+
+    glBindVertexArray(planeVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, planeVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(planeVertices), planeVertices, GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, planeEBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(planeIndices), planeIndices, GL_STATIC_DRAW);
+
+    //pos
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    //normal
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    //texcoord
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+
+    glBindVertexArray(0);
 
 #pragma endregion
 
@@ -543,6 +582,33 @@ int main(void)
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
 #pragma endregion
+
+#pragma region PlaneRender
+
+        model = glm::mat4(1.0f); //identity matrix
+        model = glm::translate(model, glm::vec3(-2.0f, 0.0f, 0.0f));
+        //model = glm::rotate(model, (float)glfwGetTime(), glm::vec3(1.0f, 1.0f, 0.0f));
+        model = glm::scale(model, glm::vec3(1.0f));
+
+        defaultShader.use();
+        defaultShader.SetFloat("time", (float)glfwGetTime());
+        defaultShader.SetFloat("mixValue", mixValue);
+        defaultShader.SetFloat("ambientValue", 0.15f);
+        defaultShader.SetMat4("model", model);
+        defaultShader.SetMat4("view", view);
+        defaultShader.SetMat4("proj", proj);
+        defaultShader.SetVec3("lightPos", lightPos);
+        defaultShader.SetVec3("lightCol", lightCol);
+        //defaultShader.SetVec3
+        //glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, texture_1);
+
+        glBindVertexArray(planeVAO);
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+#pragma endregion
+
 #pragma region LightRender
 
         //light render
