@@ -598,6 +598,7 @@ int main(void)
         defaultShader.SetMat4("view", view);
         defaultShader.SetMat4("proj", proj);
         defaultShader.SetVec3("lightPos", lightPos);
+        defaultShader.SetVec3("camPos", cam.Position);
         defaultShader.SetVec3("lightCol", lightCol);
         //defaultShader.SetVec3
         //glDrawArrays(GL_TRIANGLES, 0, 6);

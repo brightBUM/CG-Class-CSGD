@@ -13,6 +13,7 @@ in vec3 FragPos;
 uniform float ambientValue;
 uniform vec3 lightPos;
 uniform vec3 lightCol;
+uniform vec3 camPos;
 void main()
 {
     vec4 texValue = texture(texSampler_0,TexCoords);
@@ -30,7 +31,15 @@ void main()
     float diffuseValue = max(dotValue,0.0f);
     vec3 diffuse = diffuseValue*texValue.rgb*lightCol;
 
-    //lambertian diffuse - ambient+diffuse
-    FragColor = vec4(ambient+diffuse,1.0f);  
+    //specular light
+    vec3 reflectedLight = reflect(B,Normal);
+    vec3 camDir = normalize(camPos-FragPos);
+    float dotValue2 = dot(-reflectedLight,camDir); 
+    float clampedDotValue = max(dotValue2,0.0);
+    float spec = pow(clampedDotValue,32.0f);
+    vec3 specular = spec*texValue.rgb*lightCol;
+
+    //phong lighting - ambient+diffuse+specular
+    FragColor = vec4(ambient+diffuse+specular,1.0f);  
     
 } 
