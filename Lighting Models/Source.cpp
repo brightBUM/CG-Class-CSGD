@@ -483,14 +483,15 @@ int main(void)
 
 
     //texture loading
-    unsigned int texture_0, texture_1;
+    unsigned int texture_0, texture_1, specularMap;
 
     LoadTexture(texture_0, "Resources/Textures/brick.jpg");
     LoadTexture(texture_1, "Resources/Textures/container2.png");
+    LoadTexture(specularMap, "Resources/Textures/container2_specular2.png");
 
     defaultShader.use();
     defaultShader.SetInt("texSampler_0", 0);
-    //defaultShader.SetInt("texSampler_1", 1);
+    defaultShader.SetInt("texSampler_1", 1);
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture_0);
@@ -553,6 +554,9 @@ int main(void)
 
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, texture_0);
+
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, specularMap);
 
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);

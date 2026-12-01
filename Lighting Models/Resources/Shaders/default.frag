@@ -17,6 +17,7 @@ uniform vec3 camPos;
 void main()
 {
     vec4 texValue = texture(texSampler_0,TexCoords);
+    vec4 specularMapValue = texture(texSampler_1,TexCoords);
 
     //phong lighting = ambient +diffuse + specular
 
@@ -37,7 +38,7 @@ void main()
     float dotValue2 = dot(-reflectedLight,camDir); 
     float clampedDotValue = max(dotValue2,0.0);
     float spec = pow(clampedDotValue,32.0f);
-    vec3 specular = spec*texValue.rgb*lightCol;
+    vec3 specular = spec*specularMapValue.rgb*lightCol;
 
     //phong lighting - ambient+diffuse+specular
     FragColor = vec4(ambient+diffuse+specular,1.0f);  
