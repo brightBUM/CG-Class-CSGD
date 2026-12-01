@@ -38,7 +38,7 @@ void main()
     float dotValue2 = dot(-reflectedLight,camDir); 
     float clampedDotValue = max(dotValue2,0.0);
     float spec = pow(clampedDotValue,32.0f);
-    vec3 specular = spec*specularMapValue.rgb*lightCol;
+    vec3 specular = spec*specularMapValue.r*lightCol;
 
     //phong lighting - ambient+diffuse+specular
     FragColor = vec4(ambient+diffuse+specular,1.0f);  

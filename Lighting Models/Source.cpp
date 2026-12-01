@@ -486,8 +486,8 @@ int main(void)
     unsigned int texture_0, texture_1, specularMap;
 
     LoadTexture(texture_0, "Resources/Textures/brick.jpg");
-    LoadTexture(texture_1, "Resources/Textures/container2.png");
-    LoadTexture(specularMap, "Resources/Textures/container2_specular2.png");
+    LoadTexture(texture_1, "Resources/Textures/long_white_tiles_diff_1k.jpg");
+    LoadTexture(specularMap, "Resources/Textures/long_white_tiles_arm_1k.jpg");
 
     defaultShader.use();
     defaultShader.SetInt("texSampler_0", 0);
