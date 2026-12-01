@@ -6,6 +6,8 @@
 #include"Shader.h"
 #include"Common_Lib.h"
 #include"Camera.h"
+#include"Mesh.h"  
+#include"SphereData.hpp"
 
 #define STB_IMAGE_IMPLEMENTATION
 #include<stb_image.h>
@@ -273,7 +275,7 @@ int main(void)
     };
 
 
-    float cubeVertices[] = {
+    std::vector<float> cubeVertices = {
         // ===== FRONT FACE =====
         //    position           uv
         -0.5f, -0.5f,  0.5f,     0.0f, 0.0f,
@@ -312,7 +314,7 @@ int main(void)
          -0.5f, -0.5f, -0.5f,     0.0f, 1.0f
     };
 
-    unsigned int cubeIndices[] = {
+    std::vector<unsigned int> cubeIndices = {
         // FRONT
         0, 1, 2,  2, 3, 0,
 
@@ -333,7 +335,7 @@ int main(void)
     };
 
     //cube - pos,normal,uv
-    float cubeVertices2[] = {
+    std::vector<float> cubeVertices2 = {
         // ===== FRONT FACE (normal: 0, 0, 1) =====
     //    position              normal           uv
     -0.5f, -0.5f,  0.5f,    0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
@@ -372,106 +374,65 @@ int main(void)
      -0.5f, -0.5f, -0.5f,    0.0f, -1.0f, 0.0f,   0.0f, 1.0f
     };
 
-    float planeVertices[] = {
+    std::vector<float> planeVertices = {
      -0.5f, 0.0f,  0.5f,    0.0f, 1.0f, 0.0f,   0.0f, 0.0f,//0
       0.5f, 0.0f,  0.5f,    0.0f, 1.0f, 0.0f,   1.0f, 0.0f,//1
       0.5f, 0.0f, -0.5f,    0.0f, 1.0f, 0.0f,   1.0f, 1.0f,//2
      -0.5f, 0.0f, -0.5f,    0.0f, 1.0f, 0.0f,   0.0f, 1.0f //3
     };
 
-    unsigned int planeIndices[] = {
+    std::vector<unsigned int> planeIndices = {
         0, 1, 2,  
         2, 3, 0
     };
 
-#pragma region  CubeBuffers
+    std::vector<float> pyramidVertices = {
 
-    //VBO - vertex buffer object
-    // VAO - vertex attribute object
-    // EBO - element buffer object (element/index)
-    //binding = selecting
-    unsigned int VBO, VAO, EBO;
-    glGenBuffers(1, &VBO);
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &EBO);
+        //bottom face
+     -0.5f, -0.5f,  0.5f,    0.0f, 1.0f, 0.0f,   0.0f, 0.0f,//0
+      0.5f, -0.5f,  0.5f,    0.0f, 1.0f, 0.0f,   1.0f, 0.0f,//1
+      0.5f, -0.5f, -0.5f,    0.0f, 1.0f, 0.0f,   1.0f, 1.0f,//2
+     -0.5f, -0.5f, -0.5f,    0.0f, 1.0f, 0.0f,   0.0f, 1.0f, //3
 
-    glBindVertexArray(VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(cubeVertices2), cubeVertices2, GL_STATIC_DRAW);
+      0.0f,  0.5f,  0.0f,    0.0f, 1.0f, 0.0f,   0.5f, 0.5f //4
+    };
 
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(cubeIndices), cubeIndices, GL_STATIC_DRAW);
+    std::vector<unsigned int> pyramidIndices = {
+        0, 1, 2,
+        2, 3, 0,
+        1,2,4,
+        2,3,4,
+        3,0,4,
+        0,1,4
+    };
 
-    //pos
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    //normal
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-
-    //texcoord
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-    glEnableVertexAttribArray(2);
-
-    glBindVertexArray(0);
-
-#pragma endregion
-
-#pragma region LightBuffers
-    unsigned int lightVBO, lightVAO, lightEBO;
-    glGenBuffers(1, &lightVBO);
-    glGenVertexArrays(1, &lightVAO);
-    glGenBuffers(1, &lightEBO);
-
-    glBindVertexArray(lightVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, lightVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(cubeVertices), cubeVertices, GL_STATIC_DRAW);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, lightEBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(cubeIndices), cubeIndices, GL_STATIC_DRAW);
+    std::vector<Attribute> posNormalUVAttribute =
+    {
+        {3,0},{3,3,},{2,6}
+    };
+    std::vector<Attribute> posUVAttribute =
+    {
+        {3,0},{2,3}
+    };
 
 
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
+#pragma region BuildMeshes
 
-    //texcoord
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
+    Mesh cube(cubeVertices2, cubeIndices);
+    cube.LinkAttributes(posNormalUVAttribute);
 
-    glBindVertexArray(0);
+    Mesh plane(planeVertices, planeIndices);
+    plane.LinkAttributes(posNormalUVAttribute);
 
-#pragma endregion
+    Mesh pyramid(pyramidVertices, pyramidIndices);
+    pyramid.LinkAttributes(posNormalUVAttribute);
 
-#pragma region PlaneBuffers
+    auto sphereData = GenerateSphere(1.0f, 12, 12);
+    Mesh sphere(sphereData.vertices, sphereData.indices);
+    sphere.LinkAttributes(posNormalUVAttribute);
 
-
-    unsigned int planeVBO, planeVAO, planeEBO;
-    glGenBuffers(1, &planeVBO);
-    glGenVertexArrays(1, &planeVAO);
-    glGenBuffers(1, &planeEBO);
-
-    glBindVertexArray(planeVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, planeVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(planeVertices), planeVertices, GL_STATIC_DRAW);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, planeEBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(planeIndices), planeIndices, GL_STATIC_DRAW);
-
-    //pos
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    //normal
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-
-    //texcoord
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-    glEnableVertexAttribArray(2);
-
-    glBindVertexArray(0);
-
+    Mesh lightCube(cubeVertices, cubeIndices);
+    lightCube.LinkAttributes(posUVAttribute);
 #pragma endregion
 
 
@@ -483,17 +444,18 @@ int main(void)
 
 
     //texture loading
-    unsigned int texture_0, texture_1;
+    unsigned int texture_0, texture_1,sphereTexture;
 
     LoadTexture(texture_0, "Resources/Textures/brick.jpg");
     LoadTexture(texture_1, "Resources/Textures/container2.png");
+    LoadTexture(sphereTexture,"Resources/Textures/earth.png");
 
     defaultShader.use();
     defaultShader.SetInt("texSampler_0", 0);
     //defaultShader.SetInt("texSampler_1", 1);
 
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, texture_0);
+   /* glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture_0);*/
 
    /* glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, texture_1);*/
@@ -505,12 +467,14 @@ int main(void)
     Camera cam(glm::vec3(0.0f,0.0f,-1.0f), glm::vec3(0.0f, 1.0f, 0.0f), 0.0f, 0.0f);
 
 #pragma region RenderLoop
+
     //glPointSize(8.0f);
     //glLineWidth(8.0f);
     //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-    float radius = 0.5f;
+
     std::cout << "starting game loop - basic shapes" << std::endl;
     glEnable(GL_DEPTH_TEST);
+
     /* Loop until the user closes the window */
     while (!glfwWindowShouldClose(window))
     {
@@ -520,10 +484,9 @@ int main(void)
 
         //Log("time : "<< glfwGetTime());
         FPSCounter(window);
-
-        
         CameraInputs(cam, window);
         LightInput(window);
+        
         //view matrix
         glm::mat4 view = cam.GetViewMatrix();
         //view = glm::rotate(view, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
@@ -554,8 +517,7 @@ int main(void)
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, texture_0);
 
-        glBindVertexArray(VAO);
-        glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+        cube.Render();
 #pragma endregion
 
 #pragma region Cube2 Render
@@ -579,8 +541,7 @@ int main(void)
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, texture_1);
 
-        glBindVertexArray(VAO);
-        glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+        cube.Render();
 #pragma endregion
 
 #pragma region PlaneRender
@@ -599,14 +560,61 @@ int main(void)
         defaultShader.SetMat4("proj", proj);
         defaultShader.SetVec3("lightPos", lightPos);
         defaultShader.SetVec3("lightCol", lightCol);
-        //defaultShader.SetVec3
-        //glDrawArrays(GL_TRIANGLES, 0, 6);
 
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, texture_1);
 
-        glBindVertexArray(planeVAO);
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+        plane.Render();
+#pragma endregion
+
+#pragma region PyramidRender
+
+        model = glm::mat4(1.0f); //identity matrix
+        model = glm::translate(model, glm::vec3(-4.0f, 0.0f, 0.0f));
+        //model = glm::rotate(model, (float)glfwGetTime(), glm::vec3(1.0f, 1.0f, 0.0f));
+        model = glm::scale(model, glm::vec3(2.0f));
+
+        defaultShader.use();
+        defaultShader.SetFloat("time", (float)glfwGetTime());
+        defaultShader.SetFloat("mixValue", mixValue);
+        defaultShader.SetFloat("ambientValue", 0.15f);
+        defaultShader.SetMat4("model", model);
+        defaultShader.SetMat4("view", view);
+        defaultShader.SetMat4("proj", proj);
+        defaultShader.SetVec3("lightPos", lightPos);
+        defaultShader.SetVec3("lightCol", lightCol);
+        //defaultShader.SetVec3
+        //glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, texture_0);
+
+        pyramid.Render();
+#pragma endregion
+
+#pragma region SphereRender
+
+        model = glm::mat4(1.0f); //identity matrix
+        model = glm::translate(model, glm::vec3(4.0f, 0.0f, 0.0f));
+        //model = glm::rotate(model, (float)glfwGetTime(), glm::vec3(1.0f, 1.0f, 0.0f));
+        model = glm::scale(model, glm::vec3(1.0f));
+
+        defaultShader.use();
+        defaultShader.SetFloat("time", (float)glfwGetTime());
+        defaultShader.SetFloat("mixValue", mixValue);
+        defaultShader.SetFloat("ambientValue", 0.15f);
+        defaultShader.SetMat4("model", model);
+        defaultShader.SetMat4("view", view);
+        defaultShader.SetMat4("proj", proj);
+        defaultShader.SetVec3("lightPos", lightPos);
+        defaultShader.SetVec3("lightCol", lightCol);
+        //defaultShader.SetVec3
+        //glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, sphereTexture);
+
+        sphere.Render();
 #pragma endregion
 
 #pragma region LightRender
@@ -623,8 +631,7 @@ int main(void)
         lightShader.SetVec3("objectColor", glm::vec3(1.0f));
         lightShader.SetVec3("lightCol", lightCol);
 
-        glBindVertexArray(lightVAO);
-        glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+        lightCube.Render();
 #pragma endregion
         /* Swap front and back buffers */
         glfwSwapBuffers(window);
