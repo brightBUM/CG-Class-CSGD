@@ -477,6 +477,7 @@ int main(void)
 
     Shader defaultShader("Resources/Shaders/default.vert", "Resources/Shaders/default.frag");
     Shader lightShader("Resources/Shaders/light.vert", "Resources/Shaders/light.frag");
+    Shader gouradShader("Resources/Shaders/gourad.vert", "Resources/Shaders/gourad.frag");
 #pragma endregion
 
 #pragma region  TextureSetup
@@ -486,12 +487,14 @@ int main(void)
     unsigned int texture_0, texture_1, specularMap;
 
     LoadTexture(texture_0, "Resources/Textures/brick.jpg");
-    LoadTexture(texture_1, "Resources/Textures/long_white_tiles_diff_1k.jpg");
-    LoadTexture(specularMap, "Resources/Textures/long_white_tiles_arm_1k.jpg");
+    LoadTexture(texture_1, "Resources/Textures/minecraft blocks/diamond_ore.png");
+    LoadTexture(specularMap, "Resources/Textures/minecraft blocks/diamond_ore_s.png");
 
     defaultShader.use();
     defaultShader.SetInt("texSampler_0", 0);
     defaultShader.SetInt("texSampler_1", 1);
+
+    
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture_0);
@@ -510,7 +513,7 @@ int main(void)
     //glLineWidth(8.0f);
     //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     float radius = 0.5f;
-    std::cout << "starting game loop - basic shapes" << std::endl;
+    std::cout << "starting game loop - lighting models" << std::endl;
     glEnable(GL_DEPTH_TEST);
     /* Loop until the user closes the window */
     while (!glfwWindowShouldClose(window))
@@ -568,20 +571,25 @@ int main(void)
         //model = glm::rotate(model, (float)glfwGetTime(), glm::vec3(1.0f, 1.0f, 0.0f));
         model = glm::scale(model, glm::vec3(1.0f));
 
-        defaultShader.use();
-        defaultShader.SetFloat("time", (float)glfwGetTime());
-        defaultShader.SetFloat("mixValue", mixValue);
-        defaultShader.SetFloat("ambientValue", 0.15f);
-        defaultShader.SetMat4("model", model);
-        defaultShader.SetMat4("view", view);
-        defaultShader.SetMat4("proj", proj);
-        defaultShader.SetVec3("lightPos", lightPos);
-        defaultShader.SetVec3("lightCol", lightCol);
+        gouradShader.use();
+        gouradShader.SetInt("texSampler_0", 0);
+        gouradShader.SetInt("texSampler_1", 1);
+        gouradShader.SetFloat("time", (float)glfwGetTime());
+        gouradShader.SetFloat("mixValue", mixValue);
+        gouradShader.SetFloat("ambientValue", 0.15f);
+        gouradShader.SetMat4("model", model);
+        gouradShader.SetMat4("view", view);
+        gouradShader.SetMat4("proj", proj);
+        gouradShader.SetVec3("lightPos", lightPos);
+        gouradShader.SetVec3("lightCol", lightCol);
         //defaultShader.SetVec3
         //glDrawArrays(GL_TRIANGLES, 0, 6);
 
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, texture_1);
+        glBindTexture(GL_TEXTURE_2D, texture_0);
+
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, specularMap);
 
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);

@@ -151,6 +151,8 @@
   <ItemGroup>
     <None Include="Resources\Shaders\default.frag" />
     <None Include="Resources\Shaders\default.vert" />
+    <None Include="Resources\Shaders\gourad.frag" />
+    <None Include="Resources\Shaders\gourad.vert" />
     <None Include="Resources\Shaders\light.frag" />
     <None Include="Resources\Shaders\light.vert" />
   </ItemGroup>

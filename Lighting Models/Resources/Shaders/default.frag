@@ -41,6 +41,8 @@ void main()
     vec3 specular = spec*specularMapValue.r*lightCol;
 
     //phong lighting - ambient+diffuse+specular
+
+    //gourad shading = phong lighting calculated on the vertex shader
     FragColor = vec4(ambient+diffuse+specular,1.0f);  
     
 } 
