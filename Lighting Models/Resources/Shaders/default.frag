@@ -22,7 +22,7 @@ void main()
     //phong lighting = ambient +diffuse + specular
 
     //ambient light 
-    vec3 ambient = texValue.rgb*ambientValue*lightCol;
+    vec3 ambient = ambientValue*lightCol;
 
     //diffuse light  - dot product b/w normal and lightDir
     vec3 A = normalize(Normal);
@@ -30,7 +30,7 @@ void main()
 
     float dotValue = dot(A,B); 
     float diffuseValue = max(dotValue,0.0f);
-    vec3 diffuse = diffuseValue*texValue.rgb*lightCol;
+    vec3 diffuse = diffuseValue*lightCol;
 
     //specular light
     vec3 reflectedLight = reflect(B,Normal);
@@ -38,7 +38,7 @@ void main()
     float dotValue2 = dot(-reflectedLight,camDir); 
     float clampedDotValue = max(dotValue2,0.0);
     float spec = pow(clampedDotValue,32.0f);
-    vec3 specular = spec*specularMapValue.r*lightCol;
+    vec3 specular = spec*lightCol;
 
     //phong lighting - ambient+diffuse+specular
 

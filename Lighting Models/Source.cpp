@@ -6,6 +6,7 @@
 #include"Shader.h"
 #include"Common_Lib.h"
 #include"Camera.h"
+#include"SphereData.hpp"
 
 #define STB_IMAGE_IMPLEMENTATION
 #include<stb_image.h>
@@ -384,6 +385,10 @@ int main(void)
         2, 3, 0
     };
 
+    //sphere
+
+    auto sphereData = GenerateSphere(1.0f, 8, 8);
+
 #pragma region  CubeBuffers
 
     //VBO - vertex buffer object
@@ -473,6 +478,35 @@ int main(void)
     glBindVertexArray(0);
 
 #pragma endregion
+
+#pragma region SphereBuffer
+    unsigned int sphereVBO, sphereVAO, sphereEBO;
+    glGenBuffers(1, &sphereVBO);
+    glGenVertexArrays(1, &sphereVAO);
+    glGenBuffers(1, &sphereEBO);
+
+    glBindVertexArray(sphereVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, sphereVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float)* sphereData.vertices.size(), sphereData.vertices.data(), GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sphereEBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(unsigned int)*sphereData.indices.size(), sphereData.indices.data(), GL_STATIC_DRAW);
+
+    //pos
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    //normal
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    //texcoord
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+
+    glBindVertexArray(0);
+#pragma endregion
+
 
 
     Shader defaultShader("Resources/Shaders/default.vert", "Resources/Shaders/default.frag");
@@ -620,6 +654,58 @@ int main(void)
 
         glBindVertexArray(planeVAO);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+#pragma endregion
+
+#pragma region SphereRender
+        model = glm::mat4(1.0f); //identity matrix
+        model = glm::translate(model, glm::vec3(-4.0f, 0.0f, 0.0f));
+        //model = glm::rotate(model, (float)glfwGetTime(), glm::vec3(1.0f, 1.0f, 0.0f));
+        model = glm::scale(model, glm::vec3(1.0f));
+
+        defaultShader.use();
+        defaultShader.SetFloat("time", (float)glfwGetTime());
+        defaultShader.SetFloat("mixValue", mixValue);
+        defaultShader.SetFloat("ambientValue", 0.15f);
+        defaultShader.SetMat4("model", model);
+        defaultShader.SetMat4("view", view);
+        defaultShader.SetMat4("proj", proj);
+        defaultShader.SetVec3("lightPos", lightPos);
+        defaultShader.SetVec3("camPos", cam.Position);
+        defaultShader.SetVec3("lightCol", lightCol);
+        //defaultShader.SetVec3
+        //glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, texture_1);
+
+        glBindVertexArray(sphereVAO);
+        glDrawElements(GL_TRIANGLES, sphereData.indices.size(), GL_UNSIGNED_INT, 0);
+#pragma endregion
+
+#pragma region SphereRender2
+        model = glm::mat4(1.0f); //identity matrix
+        model = glm::translate(model, glm::vec3(-6.0f, 0.0f, 0.0f));
+        //model = glm::rotate(model, (float)glfwGetTime(), glm::vec3(1.0f, 1.0f, 0.0f));
+        model = glm::scale(model, glm::vec3(1.0f));
+
+        gouradShader.use();
+        gouradShader.SetFloat("time", (float)glfwGetTime());
+        gouradShader.SetFloat("mixValue", mixValue);
+        gouradShader.SetFloat("ambientValue", 0.15f);
+        gouradShader.SetMat4("model", model);
+        gouradShader.SetMat4("view", view);
+        gouradShader.SetMat4("proj", proj);
+        gouradShader.SetVec3("lightPos", lightPos);
+        gouradShader.SetVec3("camPos", cam.Position);
+        gouradShader.SetVec3("lightCol", lightCol);
+        //defaultShader.SetVec3
+        //glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, texture_1);
+
+        glBindVertexArray(sphereVAO);
+        glDrawElements(GL_TRIANGLES, sphereData.indices.size(), GL_UNSIGNED_INT, 0);
 #pragma endregion
 
 #pragma region LightRender
