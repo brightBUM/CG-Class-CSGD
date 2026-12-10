@@ -12,8 +12,8 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include<stb_image.h>
 
-#define Width 800
-#define Height 800
+#define Width 1200
+#define Height 1200 
 #define Gravity -9.8f
 #define PI 3.14
 #define Log(x) std::cout<<x<<std::endl;
@@ -36,7 +36,6 @@ glm::vec3 parrotGreenColor = glm::vec3(0.267f, 0.902f, 0.271f);
 glm::vec3 blueColor = glm::vec3(0.0f, 0.0f, 11.0f);
 
 double worldX, worldY,prevX,prevY;
-float xPos = -2.5f;
 std::vector<glm::vec3> points;
 
 double currentFrameTime = 0.0f;
@@ -80,17 +79,7 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
          if (mixValue > 1.0f)
              mixValue = 0.0f;*/
     }
-
-    if (key == GLFW_KEY_A && action == GLFW_PRESS)
-    {
-        xPos -= 0.1f;
-        Log("z value : " << xPos);
-    }
-    if (key == GLFW_KEY_D && action == GLFW_PRESS)
-    {
-        xPos += 0.1f;
-        Log("z value : " << xPos);
-    }
+   
 }
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
@@ -136,6 +125,43 @@ void LoadTexture(unsigned int& texture, const char* path)
 
     //unloading the data object;
     stbi_image_free(data);
+}
+void LoadCubeMapTexture(unsigned int& texture, std::vector<std::string> texture_faces)
+{
+    //generating texture object
+    glGenTextures(1, &texture);
+
+    //selecting/binding the current texture
+    glBindTexture(GL_TEXTURE_CUBE_MAP, texture);
+
+    int width, height, nrChannels;
+
+    unsigned char* data;
+
+    for (int i = 0;i < texture_faces.size();i++)
+    {
+        data = stbi_load(texture_faces[i].c_str(), &width, &height, &nrChannels, 0);
+        if (data)
+        {
+            glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X+i, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+            Log("Loaded Texture : " << texture_faces[i].c_str());
+                
+        }
+        else
+        {
+            Log("Failed to Load Texture : " << texture_faces[i].c_str());
+        }
+        stbi_image_free(data);
+    }
+
+    //filters
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+   
+    //wrap settings 
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 }
 void FPSCounter(GLFWwindow* window)
 {
@@ -255,7 +281,6 @@ int main(void)
         return -1;
     }
     glfwSwapInterval(1);
-    stbi_set_flip_vertically_on_load(true);
 #pragma endregion
 
 #pragma region ShaderSetup
@@ -396,6 +421,56 @@ int main(void)
 
       0.0f,  0.5f,  0.0f,    0.0f, 1.0f, 0.0f,   0.5f, 0.5f //4
     };
+    //sphere
+    auto sphereData = GenerateSphere(1.0f, 8, 8);
+
+    //skybox vertices
+    float skyboxVertices[] = {
+        // positions          
+        -1.0f,  1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+         1.0f, -1.0f, -1.0f,
+         1.0f, -1.0f, -1.0f,
+         1.0f,  1.0f, -1.0f,
+        -1.0f,  1.0f, -1.0f,
+
+        -1.0f, -1.0f,  1.0f,
+        -1.0f, -1.0f, -1.0f,
+        -1.0f,  1.0f, -1.0f,
+        -1.0f,  1.0f, -1.0f,
+        -1.0f,  1.0f,  1.0f,
+        -1.0f, -1.0f,  1.0f,
+
+         1.0f, -1.0f, -1.0f,
+         1.0f, -1.0f,  1.0f,
+         1.0f,  1.0f,  1.0f,
+         1.0f,  1.0f,  1.0f,
+         1.0f,  1.0f, -1.0f,
+         1.0f, -1.0f, -1.0f,
+
+        -1.0f, -1.0f,  1.0f,
+        -1.0f,  1.0f,  1.0f,
+         1.0f,  1.0f,  1.0f,
+         1.0f,  1.0f,  1.0f,
+         1.0f, -1.0f,  1.0f,
+        -1.0f, -1.0f,  1.0f,
+
+        -1.0f,  1.0f, -1.0f,
+         1.0f,  1.0f, -1.0f,
+         1.0f,  1.0f,  1.0f,
+         1.0f,  1.0f,  1.0f,
+        -1.0f,  1.0f,  1.0f,
+        -1.0f,  1.0f, -1.0f,
+
+        -1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f,  1.0f,
+         1.0f, -1.0f, -1.0f,
+         1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f,  1.0f,
+         1.0f, -1.0f,  1.0f
+    };
+
+#pragma region  CubeBuffers
 
     std::vector<unsigned int> pyramidIndices = {
         0, 1, 2,
@@ -438,10 +513,137 @@ int main(void)
 
     Shader defaultShader("Resources/Shaders/default.vert", "Resources/Shaders/default.frag");
     Shader lightShader("Resources/Shaders/light.vert", "Resources/Shaders/light.frag");
+#pragma region LightBuffers
+    unsigned int lightVBO, lightVAO, lightEBO;
+    glGenBuffers(1, &lightVBO);
+    glGenVertexArrays(1, &lightVAO);
+    glGenBuffers(1, &lightEBO);
+
+    glBindVertexArray(lightVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, lightVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(cubeVertices), cubeVertices, GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, lightEBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(cubeIndices), cubeIndices, GL_STATIC_DRAW);
+
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    //texcoord
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    glBindVertexArray(0);
+
+#pragma endregion
+
+#pragma region PlaneBuffers
+
+
+    unsigned int planeVBO, planeVAO, planeEBO;
+    glGenBuffers(1, &planeVBO);
+    glGenVertexArrays(1, &planeVAO);
+    glGenBuffers(1, &planeEBO);
+
+    glBindVertexArray(planeVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, planeVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(planeVertices), planeVertices, GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, planeEBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(planeIndices), planeIndices, GL_STATIC_DRAW);
+
+    //pos
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    //normal
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    //texcoord
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+
+    glBindVertexArray(0);
+
+#pragma endregion
+
+#pragma region SphereBuffer
+    unsigned int sphereVBO, sphereVAO, sphereEBO;
+    glGenBuffers(1, &sphereVBO);
+    glGenVertexArrays(1, &sphereVAO);
+    glGenBuffers(1, &sphereEBO);
+
+    glBindVertexArray(sphereVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, sphereVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float)* sphereData.vertices.size(), sphereData.vertices.data(), GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sphereEBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(unsigned int)*sphereData.indices.size(), sphereData.indices.data(), GL_STATIC_DRAW);
+
+    //pos
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    //normal
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    //texcoord
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+
+    glBindVertexArray(0);
+#pragma endregion
+
+#pragma region skyBoxBuffers
+    unsigned int skyVBO, skyVAO;
+    glGenBuffers(1, &skyVBO);
+    glBindBuffer(GL_ARRAY_BUFFER,skyVBO);
+
+    glGenVertexArrays(1, &skyVAO);
+    glBindVertexArray(skyVAO);
+
+    glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), skyboxVertices, GL_STATIC_DRAW);
+
+    //pos
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    glBindVertexArray(0);
+
+#pragma endregion
+
+    Shader defaultShader("Resources/Shaders/default.vert", "Resources/Shaders/default.frag");
+    Shader lightShader  ("Resources/Shaders/light.vert",   "Resources/Shaders/light.frag");
+    Shader gouradShader ("Resources/Shaders/gourad.vert",  "Resources/Shaders/gourad.frag");
+    Shader cubeMapShader("Resources/Shaders/cubemap.vert", "Resources/Shaders/cubemap.frag");
+
 #pragma endregion
 
 #pragma region  TextureSetup
 
+    //cubemap texture 
+    unsigned int cubeMapTexture;
+    std::vector<std::string> faces = 
+    {
+        "Resources/Textures/skybox/right.jpg",
+        "Resources/Textures/skybox/left.jpg",
+        "Resources/Textures/skybox/top.jpg",
+        "Resources/Textures/skybox/bottom.jpg",
+        "Resources/Textures/skybox/front.jpg",
+        "Resources/Textures/skybox/back.jpg"
+    };
+
+    stbi_set_flip_vertically_on_load(false);
+
+
+    LoadCubeMapTexture(cubeMapTexture, faces);
+    Log("Loaded cubeMap textures successfully \n");
+    cubeMapShader.SetInt("cubemap", 0);
+
+    stbi_set_flip_vertically_on_load(true);
 
     //texture loading
     unsigned int texture_0, texture_1,sphereTexture;
@@ -484,6 +686,7 @@ int main(void)
 
         //Log("time : "<< glfwGetTime());
         FPSCounter(window);
+        
         CameraInputs(cam, window);
         LightInput(window);
         
@@ -493,6 +696,22 @@ int main(void)
 
         glm::mat4 proj = glm::mat4(1.0f);
         proj = glm::perspective(glm::radians(45.0f), (float)Width / (float)Height, 0.1f, 100.0f);
+
+
+#pragma region SkyBoxRender
+        cubeMapShader.use();
+        glDepthFunc(GL_LEQUAL);
+        cubeMapShader.SetMat4("view", view);
+        cubeMapShader.SetMat4("proj", proj);
+        cubeMapShader.SetInt("cubemap", 0);
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, cubeMapTexture);
+
+        glBindVertexArray(skyVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 36);
+        glDepthFunc(GL_LESS);
+#pragma endregion
 
 
         //cube render
